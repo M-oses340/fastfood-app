@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gap/gap.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:huungry/core/constants/app_colors.dart';
 import 'package:huungry/features/auth/views/signup_view.dart';
 import 'package:huungry/root.dart';
@@ -8,6 +9,7 @@ import 'package:huungry/shared/custom_text.dart';
 import 'package:huungry/shared/custom_txtfield.dart';
 
 import '../widgets/custom_btn.dart';
+import 'google_signin.dart';
 
 class LoginView extends StatelessWidget {
   const LoginView({super.key});
@@ -37,7 +39,7 @@ class LoginView extends StatelessWidget {
                     size: 13,
                     weight: FontWeight.w500,
                 ),
-                  Gap(60),
+                  Gap(20),
                   Expanded(
                     child: Container(
                       padding: EdgeInsets.all(20),
@@ -74,7 +76,7 @@ class LoginView extends StatelessWidget {
                                 }
                               },
                             ),
-                            Gap(15),
+                            Gap(20),
                             /// go to Signup
                             CustomAuthBtn(
                               textColor: AppColors.primary,
@@ -87,7 +89,7 @@ class LoginView extends StatelessWidget {
                               },
                             ),
                             /// Guest
-                            Gap(20),
+                            Gap(15),
                             GestureDetector(
                                 onTap: () {
                                   Navigator.push(context, MaterialPageRoute(builder: (c) {
@@ -102,9 +104,62 @@ class LoginView extends StatelessWidget {
                                 ),
                             ),
                             Gap(10),
-
-
-                                               ],
+                            CustomText(
+                              text: 'OR',
+                              size: 20,
+                              color: Colors.white,
+                              weight: FontWeight.bold,
+                            ),
+                            Gap(10),
+                            GestureDetector(
+                              onTap: () async {
+                                final userCredential = await GoogleSignInService.signInWithGoogle();
+                                if (userCredential != null) {
+                                  // Successful login
+                                  print('Google Sign-In successful: ${userCredential.user?.displayName}');
+                                  Navigator.pushReplacement(
+                                    context,
+                                    MaterialPageRoute(builder: (c) => Root()),
+                                  );
+                                } else {
+                                  // Sign-in canceled or failed
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text('Google Sign-In failed')),
+                                  );
+                                }
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(30),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.05),
+                                      blurRadius: 5,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Image.asset(
+                                      'assets/icon/google.png',
+                                      height: 24,
+                                    ),
+                                    const Gap(10),
+                                    CustomText(
+                                      text: 'Sign in with Google',
+                                      size: 14,
+                                      color: AppColors.primary,
+                                      weight: FontWeight.w600,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
