@@ -1,25 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart'; // ✅ Added provider
-import 'package:huungry/features/auth/views/login_view.dart';
-import 'package:huungry/root.dart';
-import 'package:huungry/splash.dart';
+import 'package:provider/provider.dart'; // ✅ import provider
+import 'features/auth/views/login_view.dart';
 import 'features/auth/views/signup_view.dart';
-import 'app_state.dart'; // ✅ Your global state class
+import 'features/cart/providers/cart_provider.dart'; // ✅ import cart provider
+import 'root.dart';
+import 'splash.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // Lock to portrait mode
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => AppState(), // ✅ Provide the global state
-      child: ScreenUtilInit(
-        designSize: const Size(375, 812),
-        builder: (context, child) => const MyApp(),
+    ScreenUtilInit(
+      designSize: const Size(375, 812),
+      builder: (context, child) => ChangeNotifierProvider(
+        create: (_) => CartProvider(),
+        child: const MyApp(),
       ),
     ),
   );

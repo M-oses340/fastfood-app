@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:gap/gap.dart';
-import 'package:provider/provider.dart'; // ✅ Added provider
-import 'package:huungry/core/constants/app_colors.dart';
 import 'package:huungry/shared/custom_text.dart';
-import '../../../app_state.dart';
- // ✅ Import global state
 
 class CardItem extends StatelessWidget {
   final String image;
   final String text;
   final String desc;
   final String rate;
+  final VoidCallback? onAdd;
+  final String buttonText;
 
   const CardItem({
     super.key,
@@ -18,99 +15,81 @@ class CardItem extends StatelessWidget {
     required this.text,
     required this.desc,
     required this.rate,
+    this.onAdd,
+    this.buttonText = "Add",
   });
 
   @override
   Widget build(BuildContext context) {
-    final appState = Provider.of<AppState>(context, listen: false);
-
     return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      elevation: 3,
-      clipBehavior: Clip.antiAlias,
-      child: Container(
-        width: double.infinity,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      elevation: 2,
+      child: Padding(
         padding: const EdgeInsets.all(12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 🍔 Food Image
+            // Image with error fallback
             ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               child: Image.network(
                 image,
-                width: 100,
-                height: 100,
+                width: 80,
+                height: 80,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
+                errorBuilder: (context, error, stackTrace) => Container(
+                  width: 80,
+                  height: 80,
+                  color: Colors.grey[300],
+                  child: const Icon(
+                    Icons.broken_image,
+                    color: Colors.grey,
+                  ),
+                ),
               ),
             ),
-            const Gap(12),
+            const SizedBox(width: 12),
 
-            // 📝 Text Details
+            // Text content
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   CustomText(
                     text: text,
-                    size: 18,
-                    weight: FontWeight.w600,
+                    size: 16,
+                    weight: FontWeight.bold,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  const Gap(6),
+                  const SizedBox(height: 4),
                   CustomText(
                     text: desc,
                     size: 14,
-                    color: Colors.grey[600],
+                    color: Colors.grey,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const Gap(8),
-
-                  // ⭐ Rating + Button
+                  const SizedBox(height: 6),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          const Icon(Icons.star,
-                              color: Colors.amber, size: 18),
-                          const Gap(4),
-                          CustomText(
-                            text: rate,
-                            size: 14,
-                            weight: FontWeight.w500,
-                          ),
-                        ],
+                      CustomText(
+                        text: "⭐ $rate",
+                        size: 14,
+                        color: Colors.orange,
                       ),
-                      ElevatedButton(
-                        onPressed: () {
-                          // ✅ Add item to global cart state
-                          appState.addToCart(text);
-
-                          // ✅ Show a confirmation
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('$text added to cart!'),
-                              duration: const Duration(seconds: 1),
-                            ),
-                          );
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 6),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
+                      if (onAdd != null)
+                        ElevatedButton(
+                          onPressed: onAdd,
+                          style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 6),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8)),
                           ),
+                          child: Text(buttonText),
                         ),
-                        child: const CustomText(
-                          text: "Add",
-                          size: 14,
-                          color: Colors.white,
-                          weight: FontWeight.bold,
-                        ),
-                      ),
                     ],
                   ),
                 ],
