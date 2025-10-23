@@ -18,7 +18,7 @@ class UserHeader extends StatelessWidget {
           children: [
             SvgPicture.asset('assets/logo/logo.svg', color: AppColors.primary, height: 32),
             Gap(5),
-            CustomText(text: 'Hello, Rich Sonic', size: 16, weight: FontWeight.w500, color: Colors.grey.shade500),
+            CustomText(text: 'Hello, Moses', size: 16, weight: FontWeight.w500, color: Colors.grey.shade500),
           ],
         ),
 

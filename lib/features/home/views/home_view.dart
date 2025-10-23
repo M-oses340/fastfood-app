@@ -1,93 +1,158 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:gap/gap.dart';
 import 'package:huungry/core/constants/app_colors.dart';
-import 'package:huungry/features/home/widgets/card_item.dart';
-import 'package:huungry/features/home/widgets/food_catrgory.dart';
-import 'package:huungry/features/home/widgets/search_field.dart';
-import 'package:huungry/features/home/widgets/user_header.dart';
-import 'package:huungry/features/product/views/product_details_view.dart';
 import 'package:huungry/shared/custom_text.dart';
+import 'package:huungry/features/home/widgets/card_item.dart';
 
-class HomeView extends StatefulWidget {
+class HomeView extends StatelessWidget {
   const HomeView({super.key});
 
   @override
-  State<HomeView> createState() => _HomeViewState();
-}
-
-class _HomeViewState extends State<HomeView> {
-  List category = [
-    'All',
-    'Combo',
-    'Sliders',
-    'Classic',
-  ];
-  int selectedIndex = 0;
-
-  @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => FocusScope.of(context).unfocus(),
-      child: Scaffold(
-        body: CustomScrollView(
-          slivers: [
-            /// header
-            SliverAppBar(
-              elevation: 0,
-              pinned: true,
-              floating: false,
-              toolbarHeight: 164,
-              scrolledUnderElevation: 0,
-              backgroundColor: Colors.white,
-              automaticallyImplyLeading: false,
-              flexibleSpace: Padding(
-                padding: const EdgeInsets.only(top: 70,right: 20,left: 20),
-                child: Column(
+    final List<Map<String, String>> foodItems = [
+      {
+        "image": "https://images.unsplash.com/photo-1606755962773-0c1c9c52a4d5",
+        "text": "Cheese Burger",
+        "desc": "Juicy grilled beef with cheese",
+        "rate": "4.8"
+      },
+      {
+        "image": "https://images.unsplash.com/photo-1601924582971-6e7e13f8c55b",
+        "text": "Chicken Pizza",
+        "desc": "Crispy crust with chicken toppings",
+        "rate": "4.7"
+      },
+      {
+        "image": "https://images.unsplash.com/photo-1600891964599-f61ba0e24092",
+        "text": "French Fries",
+        "desc": "Crispy potato fries with sauce",
+        "rate": "4.5"
+      },
+      {
+        "image": "https://images.unsplash.com/photo-1504674900247-0877df9cc836",
+        "text": "Fresh Salad",
+        "desc": "Healthy greens with dressing",
+        "rate": "4.6"
+      },
+    ];
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 🧭 Greeting + Profile
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const CustomText(
+                    text: "Hello, Moses 👋",
+                    size: 22,
+                    weight: FontWeight.bold,
+                  ),
+                  const CircleAvatar(
+                    radius: 25,
+                    backgroundImage: NetworkImage(
+                      "https://i.pravatar.cc/150?img=5",
+                    ),
+                  ),
+                ],
+              ),
+              const Gap(20),
+
+              // 🔍 Search bar
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade100,
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: const TextField(
+                  decoration: InputDecoration(
+                    icon: Icon(Icons.search, color: Colors.grey),
+                    hintText: "Search your favorite food...",
+                    border: InputBorder.none,
+                  ),
+                ),
+              ),
+              const Gap(25),
+
+              // 🍽️ Category section
+              const CustomText(
+                text: "Popular Categories",
+                size: 18,
+                weight: FontWeight.w600,
+              ),
+              const Gap(10),
+              SizedBox(
+                height: 100,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
                   children: [
-                    UserHeader(),
-                    Gap(10),
-                    SearchField(),
+                    categoryItem("Burger", Icons.lunch_dining),
+                    categoryItem("Pizza", Icons.local_pizza),
+                    categoryItem("Drinks", Icons.local_drink),
+                    categoryItem("Desserts", Icons.cake),
+                    categoryItem("Salads", Icons.rice_bowl),
                   ],
                 ),
               ),
-            ),
+              const Gap(25),
 
-            /// Category
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 5),
-                child: FoodCategory(selectedIndex: selectedIndex, category: category)
+              // 🍔 Food items
+              const CustomText(
+                text: "Recommended for you",
+                size: 18,
+                weight: FontWeight.w600,
               ),
-            ),
+              const Gap(15),
 
-            /// GridView
-            SliverPadding(
-                padding: EdgeInsets.symmetric(horizontal: 15,vertical: 15),
-                sliver: SliverGrid(
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    childAspectRatio: 0.79,
-                  ),
-                    delegate: SliverChildBuilderDelegate(
-                        childCount: 6,
-                        (context , index) => GestureDetector(
-                          onTap: () {
-                            Navigator.push(context, MaterialPageRoute(builder: (c) {
-                              return ProductDetailsView();
-                            }));
-                          },
-                          child: CardItem(
-                            image: 'assets/test/test.png',
-                            text: 'Cheeseburger',
-                            desc: 'Wendy"s Burger',
-                            rate: '4.9',
-                          ),
-                        ),
+              // ✅ Non-scrollable list inside scroll view
+              ListView.builder(
+                itemCount: foodItems.length,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemBuilder: (context, index) {
+                  final item = foodItems[index];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: CardItem(
+                      image: item['image']!,
+                      text: item['text']!,
+                      desc: item['desc']!,
+                      rate: item['rate']!,
                     ),
-                ),
-            ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  static Widget categoryItem(String title, IconData icon) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 12),
+      child: Container(
+        width: 90,
+        decoration: BoxDecoration(
+          color: AppColors.primary.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(color: AppColors.primary.withOpacity(0.3)),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: AppColors.primary),
+            const Gap(8),
+            CustomText(text: title, size: 14, weight: FontWeight.w500),
           ],
         ),
       ),

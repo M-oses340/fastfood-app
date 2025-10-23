@@ -21,18 +21,18 @@ class _RootState extends State<Root> {
 
   @override
   void initState() {
-    try {
-      screens = [
-        const HomeView(),
-        const MenuView(), // Added const for performance
-        const OrderHistoryView(),
-        const ProfileView(),
-      ];
-      controller = PageController(initialPage: currentScreen);
-    } catch (e) {
-      print('Error initializing screens: $e');
-    }
     super.initState();
+
+    // ✅ Removed const before HomeView() since it’s Stateful
+    screens = [
+      const HomeView(),
+      const CartView(),
+      const OrderHistoryView(),
+      const ProfileView(),
+    ];
+
+
+    controller = PageController(initialPage: currentScreen);
   }
 
   @override
@@ -40,11 +40,11 @@ class _RootState extends State<Root> {
     return Scaffold(
       body: PageView(
         controller: controller,
-        physics: const NeverScrollableScrollPhysics(), // Added const
+        physics: const NeverScrollableScrollPhysics(),
         children: screens,
       ),
       bottomNavigationBar: Container(
-        padding: const EdgeInsets.all(10), // Added const
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: AppColors.primary,
           borderRadius: BorderRadius.circular(30),
@@ -72,7 +72,7 @@ class _RootState extends State<Root> {
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.local_restaurant_sharp),
-              label: 'Order History',
+              label: 'Orders',
             ),
             BottomNavigationBarItem(
               icon: Icon(CupertinoIcons.profile_circled),

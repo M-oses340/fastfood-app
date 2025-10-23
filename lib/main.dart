@@ -1,22 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:provider/provider.dart'; // ✅ Added provider
 import 'package:huungry/features/auth/views/login_view.dart';
 import 'package:huungry/root.dart';
 import 'package:huungry/splash.dart';
 import 'features/auth/views/signup_view.dart';
+import 'app_state.dart'; // ✅ Your global state class
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations(
-   [
-     DeviceOrientation.portraitUp,
-   ],
-  );
+
+  // Lock to portrait mode
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+
   runApp(
-    ScreenUtilInit(
-      designSize: const Size(375, 812),
-      builder: (context, child) => const MyApp(),
+    ChangeNotifierProvider(
+      create: (_) => AppState(), // ✅ Provide the global state
+      child: ScreenUtilInit(
+        designSize: const Size(375, 812),
+        builder: (context, child) => const MyApp(),
+      ),
     ),
   );
 }
@@ -37,4 +41,3 @@ class MyApp extends StatelessWidget {
     );
   }
 }
-
